@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fremdwörter: Lern- und Checkseite</title>
+<style>
+  :root {
+    --akzent: #6264A7; --akzent-hell: #E8E8F3; --akzent-dunkel: #464889;
+    --gut: #2E9E5B; --gut-hell: #E3F3E9; --noch: #C2386B; --noch-hell: #F8E1EA;
+    --text: #1F2330; --grau: #6B7280; --flaeche: #F5F5FA; --tap: 52px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Century Gothic", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+         font-size: 18px; line-height: 1.5; color: var(--text); background: #fff; }
+  .seite { max-width: 860px; margin: 0 auto; padding: 18px 20px 60px; }
+  .kopf { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+          border-bottom: 2px solid var(--akzent); padding-bottom: 8px; margin-bottom: 18px; }
+  .marke { font-weight: 700; letter-spacing: .2em; font-size: 13px; color: var(--akzent); }
+  .kopf .wer { font-size: 15px; color: var(--grau); }
+  h1 { font-size: 40px; color: var(--akzent); margin: 18px 0 4px; line-height: 1.1; }
+  h2 { font-size: 26px; color: var(--akzent); font-weight: 400; margin: 22px 0 8px; }
+  .klein { font-size: 13px; letter-spacing: .2em; font-weight: 700; color: var(--akzent); }
+  .leise { color: var(--grau); }
+  button { font: inherit; min-height: var(--tap); padding: 10px 20px; border-radius: 10px; cursor: pointer;
+           border: 2px solid var(--akzent); background: #fff; color: var(--akzent); font-weight: 700; }
+  button.haupt { background: var(--akzent); color: #fff; }
+  button:disabled { opacity: .45; cursor: default; }
+  input[type=text] { font: inherit; min-height: var(--tap); padding: 8px 12px; border: 2px solid var(--akzent-hell);
+                     border-radius: 10px; width: 100%; max-width: 360px; }
+  .reihe { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin: 14px 0; }
+  .kapitel { display: grid; gap: 14px; }
+  .karte { border: 2px solid var(--akzent-hell); border-radius: 14px; padding: 16px 18px; display: flex;
+           justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .karte .nr { font-size: 13px; letter-spacing: .2em; font-weight: 700; color: var(--akzent); }
+  .karte .titel { font-size: 24px; color: var(--akzent); }
+  .karte .stand { font-size: 15px; color: var(--grau); }
+  .abzeichen { font-size: 14px; font-weight: 700; padding: 4px 10px; border-radius: 20px; background: var(--flaeche); color: var(--grau); }
+  .abzeichen.geschafft { background: var(--gut-hell); color: var(--gut); }
+  .theorie { background: var(--flaeche); border-left: 6px solid var(--akzent); border-radius: 8px; padding: 6px 18px 10px; margin: 10px 0 18px; }
+  .theorie li { margin: 6px 0; }
+  .frage { font-size: 22px; margin: 8px 0 14px; }
+  .optionen { display: grid; gap: 10px; }
+  .optionen button { text-align: left; font-weight: 400; color: var(--text); border-color: var(--akzent-hell); }
+  .optionen button.gewaehlt { border-color: var(--akzent); background: var(--akzent-hell); }
+  .optionen button.richtig { border-color: var(--gut); background: var(--gut-hell); }
+  .optionen button.falsch { border-color: var(--noch); background: var(--noch-hell); }
+  .rueckmeldung { margin: 14px 0; padding: 10px 14px; border-radius: 10px; }
+  .rueckmeldung.gut { background: var(--gut-hell); }
+  .rueckmeldung.noch { background: var(--noch-hell); }
+  .balken { height: 8px; background: var(--akzent-hell); border-radius: 4px; overflow: hidden; margin: 6px 0 16px; }
+  .balken > div { height: 100%; background: var(--akzent); }
+  .ergebnis { font-size: 54px; color: var(--akzent); font-weight: 700; margin: 6px 0; }
+  .status { font-size: 15px; color: var(--grau); margin-top: 8px; }
+  .dialog-hg { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .dialog { background: #fff; border-radius: 14px; padding: 20px; max-width: 440px; }
+  select { font: inherit; min-height: var(--tap); padding: 8px 12px; border: 2px solid var(--akzent); border-radius: 10px; background: #fff; min-width: 140px; }
+  .code { font-family: "Consolas", "Courier New", monospace; font-size: 40px; font-weight: 700; letter-spacing: .08em;
+          background: var(--akzent-hell); color: var(--akzent-dunkel); border-radius: 12px; padding: 10px 18px; display: inline-block; margin: 6px 0; user-select: all; }
+  .feld { font: inherit; min-height: var(--tap); padding: 8px 12px; border: 2px solid var(--akzent); border-radius: 10px; width: 100%; max-width: 420px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  .chips button { min-height: 44px; padding: 6px 14px; font-weight: 400; color: var(--text); border-color: var(--akzent-hell); }
+  .chips button.an { background: var(--akzent-hell); border-color: var(--akzent); font-weight: 700; }
+  .chips button.richtig { background: var(--gut-hell); border-color: var(--gut); }
+  .chips button.falsch { background: var(--noch-hell); border-color: var(--noch); }
+  .satz { font-size: 22px; line-height: 2.2; margin: 6px 0 12px; }
+  .satz .wort { display: inline-block; padding: 0 6px; margin: 0 1px; border-radius: 8px; border: 2px solid transparent; cursor: pointer; min-height: 40px; }
+  .satz .wort.an { background: var(--akzent-hell); border-color: var(--akzent); }
+  .satz .wort.richtig { background: var(--gut-hell); border-color: var(--gut); }
+  .satz .wort.falsch { background: var(--noch-hell); border-color: var(--noch); }
+  .gebaut { font-size: 30px; font-weight: 700; color: var(--akzent); min-height: 44px; letter-spacing: .02em; }
+  .hinweis { font-size: 15px; color: var(--grau); }
+  textarea.feld { max-width: 100%; min-height: 150px; }
+  .pruefliste li { margin: 4px 0; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  @media print { button { display: none !important; } }
+</style>
+</head>
+<body>
+<div class="seite" id="app"></div>
+<script>
+/* =====================================================================
+   DATEN: alle Inhalte der Lernseite. Pro Kapitel:
+   theorie  = kurze Zusammenfassung (**fett** ist erlaubt)
+   uebung   = Übungsfragen mit sofortiger Rückmeldung (beliebig oft)
+   check    = Fragen für den Check; das Resultat geht an die Lehrperson
+   Eine Frage: { f: "Frage", o: ["Antwort 1", "Antwort 2", ...], r: Nummer der richtigen (ab 0), e: "Erklärung" }
+   ===================================================================== */
+const DATEN = {
+  // ===== EINSTELLUNGEN FÜR DIE LEHRPERSON =====
+  anzahlNummern: 35,                 // Nummern 01 bis 35 zur Auswahl
+  formsLink: "",                     // Link zu deinem Microsoft Forms, z.B. "https://forms.office.com/r/AbC123xyZ"
+  pruefwort: "zollfrei",             // beliebiges Wort; muss in auswertung.html gleich lauten
+
+  bestanden: 0.8,     // ab 80 % gilt ein Check als geschafft
+  kapitel: [
+    { id: "k1", titel: "Woher kommst du?", leitfragen: "Was ist ein Fremdwort? Aus welchen Sprachen kommen sie?",
+      theorie: [
+        "Ein **Fremdwort** kommt aus einer anderen Sprache und verrät das noch: durch Schreibung, Aussprache oder Betonung (Restaurant, Pizza, Computer).",
+        "Ein **Lehnwort** ist so lange im Deutschen, dass man es nicht mehr als fremd erkennt (Fenster aus lateinisch fenestra, Mauer aus murus, Pflanze aus planta, Kirsche aus cerasum).",
+        "**Herkunft:** Englisch (Team, Jeans), Französisch (Velo, Trottoir), Italienisch (Pizza, Konto), Griechisch (Telefon, Theater), Lateinisch (Schule, Kalender), Arabisch (Algebra, Sofa).",
+        "**Merkmale:** ph, th, rh, y, ou (Physik, Theater, Typ) · Endungen -ion, -ik, -ieren, -ität, -ismus · Betonung oft hinten (Hotel, Garage).",
+        "**Bausteine aus dem Griechischen:** tele = fern · auto = selbst · mono = allein · mikro = klein · bio = Leben · geo = Erde · fon = Ton, Stimme · skop = schauen · gramm/grafie = schreiben · logie = Lehre, Wissenschaft · log = Rede."],
+      uebung: [
+        { t: "markieren", f: "Tippe alle Fremdwörter an.", satz: "Nach dem Training trank ich einen Smoothie im Café.", ziel: ["Training", "Smoothie", "Café"],
+          e: "Training und Smoothie kommen aus dem Englischen, Café aus dem Französischen (man sieht es am é)." },
+        { t: "markieren", f: "Tippe alle Fremdwörter an.", satz: "Im Museum lief ein Video über Dinosaurier.", ziel: ["Museum", "Video", "Dinosaurier"],
+          e: "Museum und Video kommen aus dem Lateinischen, Dinosaurier aus dem Griechischen («schreckliche Echse»)." },
+        { t: "markieren", f: "Tippe die Wörter an, die du an ph, th, rh oder y erkennst.", satz: "Die Biologin zeigt im Labor Chlorophyll, ein Thermometer und eine Pyramide aus Kristall.",
+          ziel: ["Chlorophyll", "Thermometer", "Pyramide"], e: "Chlorophyll (ph, y), Thermometer (th), Pyramide (y). Biologin und Labor sind auch Fremdwörter, haben aber keines dieser Merkmale." },
+        { t: "bauen", f: "Bau das Wort: ein Gerät, in das man spricht, damit die Stimme laut übertragen wird.", teile: ["tele", "mikro", "fon", "skop", "auto"], a: ["mikrofon", "mikrophon"],
+          e: "mikro (klein) + fon (Ton): Mikrofon." },
+        { t: "bauen", f: "Bau das Wort: die Unterschrift eines Stars, mit eigener Hand geschrieben.", teile: ["auto", "tele", "gramm", "mono", "log"], a: ["autogramm"],
+          e: "auto (selbst) + gramm (Geschriebenes): Autogramm." },
+        { t: "bauen", f: "Bau das Wort: ein Gespräch, bei dem nur eine Person redet.", teile: ["mono", "tele", "log", "auto", "fon"], a: ["monolog"],
+          e: "mono (allein) + log (Rede): Monolog." },
+        { t: "bauen", f: "Bau das Wort: die Wissenschaft vom Leben (ein Schulfach).", teile: ["bio", "geo", "logie", "grafie", "tele"], a: ["biologie"],
+          e: "bio (Leben) + logie (Wissenschaft): Biologie." },
+        { t: "bauen", f: "Bau das Wort: die Beschreibung der Erde (ein Schulfach).", teile: ["geo", "bio", "grafie", "logie", "mono"], a: ["geografie", "geographie"],
+          e: "geo (Erde) + grafie (schreiben, beschreiben): Geografie." },
+        { t: "luecke", f: "Setz das Fremdwort aus dem Italienischen ein: Mit 12 eröffnet Sara auf der Bank ihr erstes ___.", a: ["Konto"], hinweis: "beginnt mit K",
+          e: "Konto kommt aus dem Italienischen (conto = Rechnung)." },
+        { t: "mc", f: "Welches Wort ist ein Lehnwort und kein Fremdwort?", o: ["Kirsche", "Garage", "Jeans"], r: 0,
+          e: "Kirsche kommt aus dem lateinischen cerasum, man hört es aber nicht mehr. Garage und Jeans erkennt man als fremd." }],
+      check: [
+        { t: "markieren", f: "Tippe alle Fremdwörter an.", satz: "Nach dem Match assen wir Spaghetti und tranken einen Espresso.", ziel: ["Match", "Spaghetti", "Espresso"],
+          e: "Match aus dem Englischen, Spaghetti und Espresso aus dem Italienischen." },
+        { t: "markieren", f: "Tippe die Wörter an, die du an einer typischen Endung (-ion, -ik, -ieren, -ität, -ismus) erkennst.",
+          satz: "Viele Leute gingen zur Demonstration, weil sie über die Elektrizität diskutieren wollten.", ziel: ["Demonstration", "Elektrizität", "diskutieren"],
+          e: "Demonstration (-ion), Elektrizität (-ität), diskutieren (-ieren)." },
+        { t: "markieren", f: "Tippe das Wort an, das aus dem Arabischen kommt.", satz: "Ben löste am Laptop eine Aufgabe zur Algebra.", ziel: ["Algebra"],
+          e: "Algebra kommt aus dem Arabischen. Laptop ist englisch." },
+        { t: "markieren", f: "Tippe das Lehnwort an.", satz: "Im Garten wächst eine Pflanze neben dem Trampolin.", ziel: ["Pflanze"],
+          e: "Pflanze kommt aus dem lateinischen planta. Trampolin ist ein Fremdwort aus dem Italienischen." },
+        { t: "bauen", f: "Bau das Wort: ein Gerät, mit dem man weit Entferntes sieht.", teile: ["tele", "mikro", "skop", "fon", "auto"], a: ["teleskop"],
+          e: "tele (fern) + skop (schauen): Teleskop." },
+        { t: "bauen", f: "Bau das Wort: ein Gerät, mit dem man ganz Kleines gross sieht.", teile: ["mikro", "tele", "skop", "fon", "logie"], a: ["mikroskop"],
+          e: "mikro (klein) + skop (schauen): Mikroskop." },
+        { t: "bauen", f: "Bau das Wort: eine Nachricht, die man früher schriftlich in die Ferne schickte.", teile: ["tele", "auto", "gramm", "mono", "skop"], a: ["telegramm"],
+          e: "tele (fern) + gramm (Geschriebenes): Telegramm." },
+        { t: "bauen", f: "Bau das Wort: die Wissenschaft von der Erde und ihren Gesteinen.", teile: ["geo", "bio", "logie", "grafie", "mikro"], a: ["geologie"],
+          e: "geo (Erde) + logie (Wissenschaft): Geologie." }] ,
+      schreiben: { f: "Erfinde ein neues Gerät. Bilde seinen Namen aus zwei Bausteinen (tele, auto, mono, mikro, bio, geo, fon, skop …) und erkläre in zwei Sätzen, was es kann.",
+        regel: { art: "baustein", woerter: ["tele", "auto", "mono", "mikro", "bio", "geo", "fon", "phon", "skop", "gramm", "grafie", "logie", "log"] },
+        beispiel: "Das Monofon ist ein Telefon für eine einzige Person. Es klingelt nur, wenn deine beste Freundin anruft." } },
+
+    { id: "k2", titel: "Was bedeutest du?", leitfragen: "Wie finde ich heraus, was ein Fremdwort heisst?",
+      theorie: [
+        "**1. Den Satz lesen:** Welche Bedeutung ergibt Sinn? «Das Konzert ist limitiert: nur 200 Tickets.» Also: begrenzt.",
+        "**2. Bekanntes suchen:** Kennst du einen Teil oder ein ähnliches Wort aus dem Englischen oder Französischen? Kollaboration erinnert an collaboration: Zusammenarbeit.",
+        "**3. Nachschlagen:** Hat das Wort mehrere Bedeutungen, wähle die, die in deinen Satz passt.",
+        "**Achtung Verwechslung:** Präsens (Zeitform), Präsenz (Anwesenheit), Präsent (Geschenk).",
+        "**Verwenden:** Ein Fremdwort passt nur, wenn es genau das sagt, was du meinst. Achte auch auf die Endung: «ein ambitioniertes Team», «sie ist ambitioniert»."],
+      uebung: [
+        { t: "luecke", f: "Unser Ferienhaus liegt ruhig am See, zwischen Wiesen und Kühen. Es ist richtig ___.", kasten: ["idyllisch", "kreativ", "ambitioniert", "skeptisch", "omnipräsent"], a: ["idyllisch"],
+          e: "idyllisch = friedlich, malerisch." },
+        { t: "luecke", f: "Lea erfindet ständig neue Spiele und baut ihre Kostüme selbst. Sie ist sehr ___.", kasten: ["idyllisch", "kreativ", "ambitioniert", "skeptisch", "omnipräsent"], a: ["kreativ"],
+          e: "kreativ = einfallsreich, schöpferisch." },
+        { t: "luecke", f: "Mia trainiert jeden Tag, weil sie unbedingt in die Nationalmannschaft will. Sie ist sehr ___.", kasten: ["idyllisch", "kreativ", "ambitioniert", "skeptisch", "omnipräsent"], a: ["ambitioniert"],
+          e: "ambitioniert = ehrgeizig." },
+        { t: "luecke", f: "Seit dem Sieg ist die Trainerin ___: im Fernsehen, in der Zeitung, auf jedem Plakat.", kasten: ["idyllisch", "kreativ", "ambitioniert", "skeptisch", "omnipräsent"], a: ["omnipräsent"],
+          e: "omnipräsent = überall anwesend (omni = alles, überall)." },
+        { t: "luecke", f: "Ersetze «geschickt beeinflusst» durch ein Fremdwort: Die Werbung hat die Kundschaft ___.", a: ["manipuliert"], hinweis: "beginnt mit m, endet auf -iert",
+          e: "manipulieren = geschickt beeinflussen. Hier im Perfekt: hat manipuliert." },
+        { t: "luecke", f: "Ersetze «befreit» durch ein Fremdwort: Der Arzt hat Jonas vom Turnen ___.", a: ["dispensiert"], hinweis: "beginnt mit d, endet auf -iert",
+          e: "dispensieren = beurlauben, von einer Pflicht befreien." },
+        { t: "luecke", f: "Ersetze «Zusammenarbeit» durch ein Fremdwort: Das Plakat ist in guter ___ entstanden.", a: ["Kollaboration"], hinweis: "beginnt mit K (wie englisch collaboration)",
+          e: "Kollaboration = Zusammenarbeit." },
+        { t: "luecke", f: "Der Gast bringt ein kleines ___ mit: eine Flasche Sirup.", kasten: ["Präsens", "Präsenz", "Präsent"], a: ["Präsent"],
+          e: "Präsent = Geschenk." },
+        { t: "luecke", f: "«Ich gehe» steht im ___.", kasten: ["Präsens", "Präsenz", "Präsent"], a: ["Präsens"],
+          e: "Präsens = Gegenwart, eine Zeitform." },
+        { t: "mc", f: "«Nach dem Gewitter war der Weg so glitschig, dass die Wanderung zur Tortur wurde.» Was heisst «Tortur» hier?", o: ["Qual", "Abkürzung", "Ausflug mit Picknick"], r: 0,
+          e: "Der Satz verrät es: glitschiger Weg, also eine Qual. Den Satz lesen ist oft der schnellste Weg zur Bedeutung." }],
+      check: [
+        { t: "luecke", f: "Die Hochzeit war ___: Kronleuchter, Goldbesteck und ein Feuerwerk.", kasten: ["naiv", "pompös", "skeptisch", "effektiv", "Prestige"], a: ["pompös"],
+          e: "pompös = prunkvoll." },
+        { t: "luecke", f: "Er glaubte dem Fremden jedes Wort und gab ihm sein Geld. Das war ziemlich ___.", kasten: ["naiv", "pompös", "skeptisch", "effektiv", "Prestige"], a: ["naiv"],
+          e: "naiv = arglos, gutgläubig." },
+        { t: "luecke", f: "Das neue Putzmittel ist sehr ___: Nach einer Minute ist der Fleck weg.", kasten: ["naiv", "pompös", "skeptisch", "effektiv", "Prestige"], a: ["effektiv"],
+          e: "effektiv = wirksam." },
+        { t: "luecke", f: "Meine Mutter ist ___, ob das Handy wirklich wasserdicht ist.", kasten: ["naiv", "pompös", "skeptisch", "effektiv", "Prestige"], a: ["skeptisch"],
+          e: "skeptisch = zweifelnd, misstrauisch." },
+        { t: "luecke", f: "Ein Sportwagen bringt seinem Besitzer viel ___.", kasten: ["naiv", "pompös", "skeptisch", "effektiv", "Prestige"], a: ["Prestige"],
+          e: "Prestige = Ansehen." },
+        { t: "luecke", f: "Ersetze «Fachmann» durch ein Fremdwort: Für unsere Heizung ist Herr Keller der ___.", a: ["Spezialist"], hinweis: "beginnt mit S",
+          e: "Spezialist = Fachmann." },
+        { t: "luecke", f: "Ersetze «Neuerung» durch ein Fremdwort: Der Touchscreen war damals eine echte ___.", a: ["Innovation"], hinweis: "beginnt mit I, endet auf -ion",
+          e: "Innovation = Erneuerung, etwas Neues." },
+        { t: "luecke", f: "Ersetze «Unfall» durch ein Fremdwort: Das Schiff hatte vor der Küste eine schwere ___.", a: ["Havarie"], hinweis: "beginnt mit H",
+          e: "Havarie = Unfall eines Schiffes oder Flugzeugs." },
+        { t: "luecke", f: "Auf der Bühne hat die Sängerin eine starke ___: Alle schauen nur auf sie.", kasten: ["Präsens", "Präsenz", "Präsent"], a: ["Präsenz"],
+          e: "Präsenz = Anwesenheit, Ausstrahlung." },
+        { t: "mc", f: "«Der König regierte als Despot: Wer ihm widersprach, kam ins Gefängnis.» Was ist ein Despot?", o: ["ein Gewaltherrscher", "ein Berater", "ein Gefängniswärter"], r: 0,
+          e: "Der Satz zeigt es: Widerspruch führt ins Gefängnis, also ein Gewaltherrscher." }],
+      schreiben: { f: "Schreib drei Sätze über einen Ausflug oder ein Spiel. Verwende «idyllisch», «skeptisch» und «kreativ» so, dass man ihre Bedeutung aus dem Satz erraten kann.",
+        regel: { art: "alle", woerter: ["idyllisch", "skeptisch", "kreativ"] },
+        beispiel: "Der Rastplatz am Bach war idyllisch. Mein Bruder war skeptisch, ob das Wasser sauber ist. Mit Steinen und Ästen bauten wir einen kreativen Staudamm." } },
+
+    { id: "k3", titel: "Wie schreibst du dich?", leitfragen: "Gelten für Fremdwörter eigene Regeln?",
+      theorie: [
+        "**k statt ck:** Fabrik, Musik, Doktor · **z statt tz:** Lizenz, Grazie (Ausnahme: Matratze).",
+        "**ph, th, rh, y:** Physik, Theater, Rhythmus, Typ.",
+        "**Oft zwei Schreibweisen** bei eingedeutschten Wörtern: Foto/Photo, Grafik/Graphik, Delfin/Delphin.",
+        "**Englische Wörter** behalten die englische Schreibung (Team, Snowboard). **Englische Verben** bekommen deutsche Endungen: checken → gecheckt, joggen → gejoggt.",
+        "Im Zweifel: **nachschlagen**, auf duden.de."],
+      uebung: [
+        { t: "luecke", f: "Schreib das Wort richtig: Medikamente kauft man in der ___.", a: ["Apotheke"], hoeren: "Apotheke", exakt: true, hinweis: "Tipp: Du kannst dir das Wort vorlesen lassen.",
+          e: "Apotheke mit th, wie viele Wörter aus dem Griechischen." },
+        { t: "luecke", f: "Schreib das Wort richtig: Die ___ am Stadtrand stellt Velos her.", a: ["Fabrik"], hoeren: "Fabrik", exakt: true,
+          e: "Fabrik: k statt ck." },
+        { t: "luecke", f: "Schreib das Wort richtig: Im Zirkus turnt ein ___ am Trapez.", a: ["Akrobat"], hoeren: "Akrobat", exakt: true,
+          e: "Akrobat: k statt ck." },
+        { t: "luecke", f: "Schreib das Wort richtig: Mit dem ___ misst man das Fieber.", a: ["Thermometer"], hoeren: "Thermometer", exakt: true,
+          e: "Thermometer mit th." },
+        { t: "luecke", f: "Schreib das Wort richtig: Der Sturm war eine ___ für das Dorf.", a: ["Katastrophe"], hoeren: "Katastrophe", exakt: true,
+          e: "Katastrophe mit ph." },
+        { t: "luecke", f: "Setz das englische Verb ein: Ich habe die Nachricht schon ___ (checken).", a: ["gecheckt"], exakt: true,
+          e: "Deutsche Endung: gecheckt, nicht gechecked." },
+        { t: "luecke", f: "Setz das englische Verb ein: Wir haben gestern lange ___ (chatten).", a: ["gechattet"], exakt: true,
+          e: "Deutsche Endung: gechattet." },
+        { t: "fehler", f: "Ein Wort ist falsch geschrieben. Tippe es an und schreib es richtig.", satz: "Unsere Klasse besucht die Schockoladenfabrik.", falsch: "Schockoladenfabrik", a: ["Schokoladenfabrik"], exakt: true,
+          e: "Schokolade: k statt ck." },
+        { t: "fehler", f: "Ein Wort ist falsch geschrieben. Tippe es an und schreib es richtig.", satz: "Die Musick in der Disco war viel zu laut.", falsch: "Musick", a: ["Musik"], exakt: true,
+          e: "Musik: k statt ck." },
+        { t: "luecke", f: "Schreib das Wort richtig: Im Meer schwimmt ein ___.", a: ["Delfin", "Delphin"], hoeren: "Delfin", exakt: true,
+          e: "Beide Schreibungen sind erlaubt: Delfin und Delphin." }],
+      check: [
+        { t: "luecke", f: "Schreib das Wort richtig: Die Post bringt ein ___ für dich.", a: ["Paket"], hoeren: "Paket", exakt: true, e: "Paket: k statt ck." },
+        { t: "luecke", f: "Schreib das Wort richtig: Wenn du Fieber hast, geh zum ___.", a: ["Doktor"], hoeren: "Doktor", exakt: true, e: "Doktor: k statt ck." },
+        { t: "luecke", f: "Schreib das Wort richtig: Die Lehrerin zeigt das Bild mit dem ___ an der Wand.", a: ["Beamer"], hoeren: "Beamer", exakt: true, e: "Beamer behält die englische Schreibung." },
+        { t: "luecke", f: "Schreib das Wort richtig: Im Winter trage ich einen warmen ___ (Kapuzenpulli, englisch).", a: ["Hoodie"], hoeren: "Hoodie", exakt: true, e: "Hoodie behält die englische Schreibung." },
+        { t: "luecke", f: "Schreib das Wort richtig: Im Fach ___ lernen wir über Pflanzen und Tiere.", a: ["Biologie"], hoeren: "Biologie", exakt: true, e: "Biologie: bio + logie." },
+        { t: "luecke", f: "Setz das englische Verb ein: Wir sind am Morgen ___ (joggen).", a: ["gejoggt"], exakt: true, e: "Deutsche Endung: gejoggt." },
+        { t: "luecke", f: "Setz das englische Verb ein: Er hat die Fotos ___ (scannen).", a: ["gescannt"], exakt: true, e: "Deutsche Endung: gescannt." },
+        { t: "fehler", f: "Ein Wort ist falsch geschrieben. Tippe es an und schreib es richtig.", satz: "Der Elecktriker repariert die Lampe im Gang.", falsch: "Elecktriker", a: ["Elektriker"], exakt: true, e: "Elektriker: k statt ck." },
+        { t: "fehler", f: "Ein Wort ist falsch geschrieben. Tippe es an und schreib es richtig.", satz: "Ohne Lizentz darfst du keine Musik verkaufen.", falsch: "Lizentz", a: ["Lizenz"], exakt: true, e: "Lizenz: z statt tz." },
+        { t: "fehler", f: "Ein Wort ist falsch geschrieben. Tippe es an und schreib es richtig.", satz: "Die Lehrerin erklärt heute die Grammatick.", falsch: "Grammatick", a: ["Grammatik"], exakt: true, e: "Grammatik: k statt ck." }],
+      schreiben: { f: "Schreib einer Freundin eine kurze Nachricht über dein Wochenende (drei Sätze). Verwende mindestens drei dieser Wörter, richtig geschrieben: Akrobat, Thermometer, Katastrophe, gecheckt, Fabrik, Hoodie, Delfin, Apotheke.",
+        regel: { art: "mindestens", min: 3, woerter: ["Akrobat", "Akrobaten", "Akrobatin", "Thermometer", "Katastrophe", "gecheckt", "Fabrik", "Hoodie", "Delfin", "Delphin", "Delfine", "Delphine", "Apotheke"] },
+        beispiel: "Am Samstag war es eine Katastrophe: Das Thermometer zeigte 35 Grad. Ich habe dann meine Nachrichten gecheckt und gesehen, dass du am Fluss bist. Am Sonntag bin ich im Hoodie zu dir hingefahren." } },
+
+    { id: "k4", titel: "Passt du hierher?", leitfragen: "Wann ist ein Fremdwort die richtige Wahl?",
+      theorie: [
+        "**Ein Fremdwort passt,** wenn es kein gutes deutsches Wort gibt (Pizza, Velo), wenn es genauer ist (Fachsprache) oder international verstanden wird (Hotel, Taxi).",
+        "**Ein deutsches Wort ist besser,** wenn dein Gegenüber das Fremdwort nicht kennt, wenn du es nicht sicher weisst oder wenn du nur Eindruck machen willst.",
+        "**Vorsicht bei ähnlich klingenden Wörtern:** Wer sie verwechselt, wird schnell unfreiwillig lustig."],
+      uebung: [
+        { t: "fehler", f: "Ein Wort ist verwechselt. Tippe es an und schreib das richtige Wort.", satz: "Am Fasnachtsumzug liegt überall buntes Konfekt auf der Strasse.", falsch: "Konfekt", a: ["Konfetti"],
+          e: "Konfetti sind Papierschnipsel, Konfekt sind Süssigkeiten." },
+        { t: "fehler", f: "Ein Wort ist verwechselt. Tippe es an und schreib das richtige Wort.", satz: "Er arbeitet im Akkordeon und ist abends müde.", falsch: "Akkordeon", a: ["Akkord"],
+          e: "Im Akkord arbeiten = schnell, nach Stückzahl. Ein Akkordeon ist ein Instrument." },
+        { t: "fehler", f: "Ein Wort ist verwechselt. Tippe es an und schreib das richtige Wort.", satz: "Mit dem kranken Hund gehen wir zum Vegetarier.", falsch: "Vegetarier", a: ["Veterinär", "Tierarzt", "Tierärztin", "Veterinärin"],
+          e: "Veterinär = Tierarzt. Ein Vegetarier isst kein Fleisch." },
+        { t: "fehler", f: "Ein Wort ist verwechselt. Tippe es an und schreib das richtige Wort.", satz: "Im Flugzeug wackelte es stark wegen der Turbinen.", falsch: "Turbinen", a: ["Turbulenzen"],
+          e: "Turbulenzen = Luftwirbel. Turbinen sind die Triebwerke." },
+        { t: "fehler", f: "Ein Wort ist verwechselt. Tippe es an und schreib das richtige Wort.", satz: "Die Astronauten in der Zeitung sagen dir die Zukunft voraus.", falsch: "Astronauten", a: ["Astrologen", "Astrologinnen"],
+          e: "Astrologen deuten die Sterne. Astronauten fliegen ins All." },
+        { t: "luecke", f: "Bilde das Gegenteil: «legal» → ___", a: ["illegal"], e: "il- vor l: illegal." },
+        { t: "luecke", f: "Bilde das Gegenteil: «Sympathie» → ___", a: ["Antipathie"], e: "anti = gegen: Antipathie." },
+        { t: "luecke", f: "Für deinen kleinen Bruder: Ersetze «appliziert» durch ein einfaches Wort. «Die Ärztin ___ die Salbe auf.»", a: ["trägt", "streicht", "schmiert"],
+          e: "applizieren = auftragen. Einfacher: Die Ärztin trägt die Salbe auf." },
+        { t: "mc", f: "Du erklärst deinem sechsjährigen Bruder ein Spiel. Was passt besser?", o: ["«Ziel ist es, maximal viele Punkte zu akkumulieren.»", "«Du musst möglichst viele Punkte sammeln.»"], r: 1,
+          e: "Für ein Kind ist das deutsche Wort klarer. Das Fremdwort bringt hier nichts." },
+        { t: "mc", f: "Ein Fremdwort wirkt angeberisch, wenn …", o: ["man es nur braucht, um Eindruck zu machen", "es aus dem Englischen kommt", "es kurz ist"], r: 0,
+          e: "Fremdwörter sind nicht schlecht. Sie wirken angeberisch, wenn sie nichts erklären, sondern nur beeindrucken sollen." }],
+      check: [
+        { t: "fehler", f: "Ein Wort ist verwechselt. Tippe es an und schreib das richtige Wort.", satz: "Mein Handy hat keine Bakterie mehr.", falsch: "Bakterie", a: ["Batterie"],
+          e: "Batterie = Akku. Bakterien sind winzige Lebewesen." },
+        { t: "fehler", f: "Ein Wort ist verwechselt. Tippe es an und schreib das richtige Wort.", satz: "Im Museum liegen die Münzen in einer Vitamin.", falsch: "Vitamin", a: ["Vitrine"],
+          e: "Vitrine = Glaskasten. Vitamine sind in Früchten." },
+        { t: "fehler", f: "Ein Wort ist verwechselt. Tippe es an und schreib das richtige Wort.", satz: "Melde dich im Hotel an der Rezept.", falsch: "Rezept", a: ["Rezeption"],
+          e: "Rezeption = Empfang im Hotel." },
+        { t: "fehler", f: "Ein Wort ist verwechselt. Tippe es an und schreib das richtige Wort.", satz: "Die Politur hält eine lange Rede im Parlament.", falsch: "Politur", a: ["Politikerin", "Politiker"],
+          e: "Politur ist ein Mittel, das Möbel glänzen lässt." },
+        { t: "fehler", f: "Ein Wort ist verwechselt. Tippe es an und schreib das richtige Wort.", satz: "Sie gewann an der Meisterschaft ein Goldmedaillon.", falsch: "Goldmedaillon", a: ["Goldmedaille"],
+          e: "Medaille = Auszeichnung. Ein Medaillon ist ein Anhänger." },
+        { t: "luecke", f: "Bilde das Gegenteil: «Optimist» → ___", a: ["Pessimist"], e: "Optimist und Pessimist." },
+        { t: "luecke", f: "Bilde das Gegenteil: «aktiv» → ___", a: ["passiv"], e: "aktiv und passiv." },
+        { t: "luecke", f: "Für deine Grossmutter: Ersetze «gecancelt» durch ein deutsches Wort. «Die Sitzung ist ___.»", a: ["abgesagt"],
+          e: "gecancelt = abgesagt." },
+        { t: "mc", f: "Eine Ärztin erklärt einem Kind die Spritze. Was passt besser?", o: ["«Ich appliziere die Injektion intramuskulär.»", "«Ich gebe dir die Spritze in den Oberarm, das pikst kurz.»"], r: 1,
+          e: "Fachsprache gehört unter Fachleute. Einem Kind erklärt man es einfach." },
+        { t: "mc", f: "Du schreibst einen Bericht für Natur und Technik. Welcher Satz passt?", o: ["«Die Pflanze braucht Licht für die Fotosynthese.»", "«Die Pflanze braucht Licht, um sich Essen zu machen.»"], r: 0,
+          e: "Im Fachbericht ist das Fremdwort genauer und richtig." }],
+      schreiben: { f: "Dieser Satz ist voller Fremdwörter: «Das Event in der neuen Location wurde gecancelt, weil der Coach krank war.» Schreib ihn so um, dass deine Grossmutter ihn versteht.",
+        regel: { art: "ohne", woerter: ["Event", "Location", "gecancelt", "Coach"] },
+        beispiel: "Der Anlass im neuen Saal wurde abgesagt, weil der Trainer krank war." } }
+  ]
+};
+
+/* ===================================================================== SPEICHER (aus dem Grundgerüst lernapp) */
+const Speicher = (() => {
+  let vorhanden = false, ersatz = {};
+  try { const p = "__test__"; window.localStorage.setItem(p, "1"); window.localStorage.removeItem(p); vorhanden = true; }
+  catch (e) { vorhanden = false; }
+  return {
+    dauerhaft: vorhanden,
+    lies(s, std) { try { const r = vorhanden ? window.localStorage.getItem(s) : ersatz[s]; return r == null ? std : JSON.parse(r); } catch (e) { return std; } },
+    schreib(s, w) { try { const r = JSON.stringify(w); if (vorhanden) window.localStorage.setItem(s, r); else ersatz[s] = r; } catch (e) {} },
+    loesche(s) { try { if (vorhanden) window.localStorage.removeItem(s); else delete ersatz[s]; } catch (e) {} }
+  };
+})();
+
+
+/* ===================================================================== HILFSMITTEL */
+const $ = (s) => document.querySelector(s);
+function el(tag, attr = {}, ...kinder) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attr)) {
+    if (k === "onclick") e.addEventListener("click", v);
+    else if (k === "class") e.className = v;
+    else if (k === "text") e.textContent = v;
+    else e.setAttribute(k, v);
+  }
+  for (const k of kinder) if (k != null) e.append(k instanceof Node ? k : document.createTextNode(k));
+  return e;
+}
+function mitFett(text) {  // **fett** ohne innerHTML
+  const p = el("span");
+  String(text).split(/(\*\*[^*]+\*\*)/).forEach((t) => {
+    if (t.startsWith("**") && t.endsWith("**")) p.append(el("strong", { text: t.slice(2, -2) })); else if (t) p.append(t);
+  });
+  return p;
+}
+function mischen(a) { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
+function frage(text, beiJa, jaText = "Ja", neinText = "Abbrechen") {
+  const hg = el("div", { class: "dialog-hg" });
+  const zu = () => hg.remove();
+  hg.append(el("div", { class: "dialog" }, el("p", { text }),
+    el("div", { class: "reihe" }, el("button", { class: "haupt", onclick: () => { zu(); beiJa(); } }, jaText), el("button", { onclick: zu }, neinText))));
+  document.body.append(hg);
+}
+
+/* ===================================================================== ZUSTAND */
+const Z = { nummer: Speicher.lies("nummer", ""), lauf: null };
+const schluessel = () => "stand_nr" + Z.nummer;
+const stand = () => Speicher.lies(schluessel(), {});
+const zwei = (n) => String(n).padStart(2, "0");
+
+/* Prüfzeichen: zwei Buchstaben, damit sich Codes nicht einfach erfinden lassen.
+   Dieselbe Rechnung steht in auswertung.html. */
+const ALPHABET = "ACDEFHKLMNPRTUVWXY";
+function pruefzeichen(nummer, kapitel, punkte) {
+  const t = `${zwei(nummer)}|${kapitel}|${punkte}|${DATEN.pruefwort}`;
+  let h = 2166136261;
+  for (const c of t) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  return ALPHABET[h % ALPHABET.length] + ALPHABET[Math.floor(h / ALPHABET.length) % ALPHABET.length];
+}
+function resultatCode(kapitel, punkte) {
+  return `${zwei(Z.nummer)}-${kapitel}-${punkte}-${pruefzeichen(Z.nummer, kapitel, punkte)}`;
+}
+
+/* ===================================================================== BILDSCHIRME */
+function kopf(rechts) {
+  return el("div", { class: "kopf" }, el("span", { class: "marke", text: "DEUTSCH · FREMDWÖRTER" }), el("span", { class: "wer", text: rechts || "" }));
+}
+
+function anmelden() {
+  const app = $("#app"); app.innerHTML = "";
+  const wahl = el("select", { id: "nummer", "aria-label": "Deine Nummer" }, el("option", { value: "", text: "Nummer wählen" }));
+  for (let n = 1; n <= DATEN.anzahlNummern; n++) wahl.append(el("option", { value: zwei(n), text: zwei(n) }));
+  wahl.value = Z.nummer;
+  const los = () => {
+    if (!wahl.value) { wahl.focus(); return; }
+    Z.nummer = wahl.value; Speicher.schreib("nummer", Z.nummer); uebersicht();
+  };
+  app.append(kopf(), el("h1", { text: "Fremdwörter" }),
+    el("p", { class: "leise", text: "Lernseite zum Dossier. Vier Kapitel, je mit Theorie, Übung und Check. Nach jedem Check bekommst du einen Code, den du im Forms abgibst." }),
+    el("h2", { text: "Deine Nummer" }),
+    el("p", { text: "Wähle die Nummer, die du von deiner Lehrperson bekommen hast. Deinen Namen brauchst du nicht." }), wahl,
+    el("div", { class: "reihe" }, el("button", { class: "haupt", onclick: los }, "Weiter")));
+}
+
+function uebersicht() {
+  const app = $("#app"); app.innerHTML = "";
+  const s = stand();
+  const liste = el("div", { class: "kapitel" });
+  DATEN.kapitel.forEach((k, i) => {
+    const e = s[k.id] || {};
+    const teile = [];
+    teile.push(e.uebung ? `Übung ${e.uebung.best}/${e.uebung.max}` : "Übung offen");
+    teile.push(e.schreiben ? "Schreibauftrag ✓" : "Schreibauftrag offen");
+    teile.push(e.best != null ? `Check ${e.best}/${e.max} · Code ${e.code}` : "Check offen");
+    const geschafft = e.best != null && e.best / e.max >= DATEN.bestanden;
+    liste.append(el("div", { class: "karte" },
+      el("div", {}, el("div", { class: "nr", text: `KAPITEL ${i + 1}` }), el("div", { class: "titel", text: k.titel }),
+        el("div", { class: "stand", text: teile.join(" · ") })),
+      el("div", { class: "reihe" },
+        el("span", { class: "abzeichen" + (geschafft ? " geschafft" : ""), text: geschafft ? "✓ geschafft" : "offen" }),
+        el("button", { class: "haupt", onclick: () => kapitel(i) }, "Öffnen"))));
+  });
+  app.append(kopf(`Nummer ${Z.nummer}`), el("h1", { text: "Deine Kapitel" }),
+    el("p", { class: "leise", text: `Pro Kapitel: 1 üben, 2 schreiben, 3 Check lösen und den Code im Forms abgeben. Ein Check gilt ab ${Math.round(DATEN.bestanden * 100)} % als geschafft. Du darfst ihn wiederholen.` }),
+    liste,
+    el("div", { class: "reihe" }, el("button", { onclick: () => frage("Nummer wechseln? Dein Stand bleibt auf diesem Gerät gespeichert.", () => { Z.nummer = ""; Speicher.loesche("nummer"); anmelden(); }, "Wechseln") }, "Nummer wechseln")));
+}
+
+function kapitel(i) {
+  const k = DATEN.kapitel[i];
+  const app = $("#app"); app.innerHTML = "";
+  const th = el("ul", {}); k.theorie.forEach((t) => th.append(el("li", {}, mitFett(t))));
+  app.append(kopf(`Nummer ${Z.nummer}`),
+    el("div", { class: "klein", text: `KAPITEL ${i + 1}` }), el("h1", { text: k.titel }), el("p", { class: "leise", text: k.leitfragen }),
+    el("h2", { text: "Das Wichtigste" }), el("div", { class: "theorie" }, th),
+    el("p", { text: "Im Dossier findest du dazu die Theorie und die Übungen dieses Kapitels." }),
+    el("div", { class: "reihe" },
+      el("button", { onclick: () => starte(i, "uebung") }, `1 Üben (${k.uebung.length})`),
+      el("button", { onclick: () => schreibauftrag(i) }, "2 Schreibauftrag"),
+      el("button", { class: "haupt", onclick: () => starte(i, "check") }, `3 Check (${k.check.length})`)),
+    el("div", { class: "reihe" }, el("button", { onclick: uebersicht }, "Zurück zur Übersicht")));
+}
+
+function starte(i, art, auswahl) {
+  const k = DATEN.kapitel[i];
+  Z.lauf = { i, art, falsch: [], wiederholung: !!auswahl, fragen: mischen(auswahl || k[art]).map((q) => {
+    const kopie = { ...q, _orig: q };
+    if (q.t === "mc" || !q.t) kopie.reihen = mischen(q.o.map((t, n) => ({ t, ok: n === q.r })));
+    if (q.t === "bauen") kopie.teileGemischt = mischen(q.teile);
+    if (q.kasten) kopie.kastenGemischt = mischen(q.kasten);
+    return kopie;
+  }), nr: 0, punkte: 0 };
+  frageZeigen();
+}
+
+/* ---------- Vergleich von Eingaben ---------- */
+const sauber = (w) => String(w).replace(/[«»"„“.,:;!?()]/g, "").trim();
+const normal = (s) => String(s).trim().replace(/\s+/g, " ");
+function passt(eingabe, liste, exakt) {
+  const e = normal(eingabe);
+  return liste.some((x) => exakt ? e === x : e.toLowerCase() === x.toLowerCase());
+}
+function eingabefeld(platzhalter) {
+  return el("input", { type: "text", class: "feld", placeholder: platzhalter || "deine Antwort", autocomplete: "off",
+    autocorrect: "off", autocapitalize: "off", spellcheck: "false" });
+}
+function vorlesen(wort) {
+  try {
+    const u = new SpeechSynthesisUtterance(wort); u.lang = "de-DE"; u.rate = 0.8;
+    window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);
+  } catch (e) {}
+}
+const kannVorlesen = (() => { try { return "speechSynthesis" in window; } catch (e) { return false; } })();
+
+/* ---------- Ein Aufgabentyp = ein Baustein mit bereit(), richtig(), aufloesen() ---------- */
+function bausteinFuer(q, weiterFrei) {
+  const box = el("div");
+  if (q.t === "luecke") {
+    const feld = eingabefeld();
+    feld.addEventListener("input", () => weiterFrei(feld.value.trim() !== ""));
+    if (q.kastenGemischt) {
+      const chips = el("div", { class: "chips" });
+      q.kastenGemischt.forEach((w) => chips.append(el("button", { onclick: () => { feld.value = w; weiterFrei(true); feld.focus(); } }, w)));
+      box.append(el("div", { class: "hinweis", text: "Wörter zur Auswahl (antippen oder selbst schreiben):" }), chips);
+    }
+    if (q.hoeren && kannVorlesen) box.append(el("div", { class: "reihe" }, el("button", { onclick: () => vorlesen(q.hoeren) }, "🔊 Wort anhören")));
+    if (q.hinweis) box.append(el("div", { class: "hinweis", text: q.hinweis }));
+    box.append(feld);
+    setTimeout(() => feld.focus(), 50);
+    return { box, richtig: () => passt(feld.value, q.a, q.exakt), loesung: () => q.a[0],
+      sperren: () => feld.setAttribute("disabled", ""), eingabe: feld };
+  }
+  if (q.t === "bauen") {
+    const gebaut = [];
+    const anzeige = el("div", { class: "gebaut", text: "…" });
+    const zeig = () => { anzeige.textContent = gebaut.length ? gebaut.join(" + ") : "…"; weiterFrei(gebaut.length > 0); };
+    const chips = el("div", { class: "chips" });
+    q.teileGemischt.forEach((t) => chips.append(el("button", { onclick: () => { if (gebaut.length < 4) { gebaut.push(t); zeig(); } } }, t)));
+    const zurueck = el("button", { onclick: () => { gebaut.pop(); zeig(); } }, "↶ Rückgängig");
+    box.append(el("div", { class: "hinweis", text: "Tippe die Bausteine in der richtigen Reihenfolge an." }), chips, anzeige, el("div", { class: "reihe" }, zurueck));
+    return { box, richtig: () => q.a.includes(gebaut.join("").toLowerCase()), loesung: () => q.a[0].charAt(0).toUpperCase() + q.a[0].slice(1),
+      sperren: () => { chips.querySelectorAll("button").forEach((b) => b.setAttribute("disabled", "")); zurueck.setAttribute("disabled", ""); } };
+  }
+  if (q.t === "markieren" || q.t === "fehler") {
+    const satz = el("div", { class: "satz" });
+    const gewaehlt = new Set();
+    const woerter = q.satz.split(" ");
+    let feld = null;
+    const zeile = el("div");
+    woerter.forEach((w, n) => {
+      const sp = el("span", { class: "wort", role: "button", tabindex: "0", text: w });
+      sp.addEventListener("click", () => {
+        if (sp.dataset.gesperrt) return;
+        if (q.t === "fehler") { gewaehlt.clear(); satz.querySelectorAll(".wort").forEach((x) => x.classList.remove("an")); }
+        if (gewaehlt.has(n)) { gewaehlt.delete(n); sp.classList.remove("an"); } else { gewaehlt.add(n); sp.classList.add("an"); }
+        if (q.t === "fehler") {
+          if (!feld) { feld = eingabefeld("richtiges Wort"); feld.addEventListener("input", () => weiterFrei(feld.value.trim() !== ""));
+            zeile.append(el("div", { class: "hinweis", text: "So heisst es richtig:" }), feld); }
+          feld.focus();
+        } else weiterFrei(gewaehlt.size > 0);
+      });
+      satz.append(sp, " ");
+    });
+    box.append(el("div", { class: "hinweis", text: q.t === "fehler" ? "Tippe das falsche Wort an." : "Tippe an. Nochmals tippen hebt die Markierung auf." }), satz, zeile);
+    const gewaehlteWoerter = () => [...gewaehlt].map((n) => sauber(woerter[n]));
+    return { box,
+      richtig: () => {
+        if (q.t === "fehler") return gewaehlteWoerter()[0] === q.falsch && feld && passt(feld.value, q.a, q.exakt);
+        const g = gewaehlteWoerter().sort().join("|"), z = q.ziel.slice().sort().join("|");
+        return g === z;
+      },
+      loesung: () => q.t === "fehler" ? `${q.falsch} → ${q.a[0]}` : q.ziel.join(", "),
+      sperren: () => {
+        satz.querySelectorAll(".wort").forEach((x, n) => {
+          x.dataset.gesperrt = "1";
+          const soll = q.t === "fehler" ? sauber(woerter[n]) === q.falsch : q.ziel.includes(sauber(woerter[n]));
+          if (soll) x.classList.add("richtig"); else if (gewaehlt.has(n)) x.classList.add("falsch");
+        });
+        if (feld) feld.setAttribute("disabled", "");
+      } };
+  }
+  return null;
+}
+
+function frageZeigen() {
+  const L = Z.lauf, q = L.fragen[L.nr];
+  const app = $("#app"); app.innerHTML = "";
+  const rm = el("div");
+  const letzte = L.nr === L.fragen.length - 1;
+  const weiter = el("button", { class: "haupt", disabled: "" }, L.art === "uebung" && q.t && q.t !== "mc" ? "Prüfen" : (letzte ? "Fertig" : "Nächste Frage"));
+  const frei = (ja) => { if (ja) weiter.removeAttribute("disabled"); else weiter.setAttribute("disabled", ""); };
+  let inhalt, gewaehlt = null, baustein = null, geprueft = false;
+
+  if (!q.t || q.t === "mc") {
+    inhalt = el("div", { class: "optionen" });
+    q.reihen.forEach((o) => {
+      const b = el("button", { onclick: () => {
+        if (L.art === "uebung") {
+          if (gewaehlt !== null) return;
+          gewaehlt = o;
+          inhalt.querySelectorAll("button").forEach((x, n) => { if (q.reihen[n].ok) x.classList.add("richtig"); else if (x === b) x.classList.add("falsch"); });
+          if (o.ok) L.punkte++; else L.falsch.push(q._orig);
+          rm.replaceChildren(el("div", { class: "rueckmeldung " + (o.ok ? "gut" : "noch") }, el("strong", { text: o.ok ? "Richtig. " : "Noch nicht. " }), q.e || ""));
+        } else {
+          gewaehlt = o;
+          inhalt.querySelectorAll("button").forEach((x) => x.classList.remove("gewaehlt"));
+          b.classList.add("gewaehlt");
+        }
+        frei(true);
+      } }, o.t);
+      inhalt.append(b);
+    });
+  } else {
+    baustein = bausteinFuer(q, frei);
+    inhalt = baustein.box;
+    if (baustein.eingabe) baustein.eingabe.addEventListener("keydown", (e) => { if (e.key === "Enter" && !weiter.hasAttribute("disabled")) weiter.click(); });
+  }
+
+  const naechste = () => { if (L.nr < L.fragen.length - 1) { L.nr++; frageZeigen(); } else abschluss(); };
+  weiter.addEventListener("click", () => {
+    if (!baustein) {   // Mehrfachauswahl
+      if (gewaehlt === null) return;
+      if (L.art === "check" && gewaehlt.ok) L.punkte++;
+      return naechste();
+    }
+    if (L.art === "check") { if (baustein.richtig()) L.punkte++; return naechste(); }
+    if (!geprueft) {   // Übung: erst prüfen, dann weiter
+      geprueft = true;
+      const ok = baustein.richtig();
+      if (ok) L.punkte++; else L.falsch.push(q._orig);
+      baustein.sperren();
+      rm.replaceChildren(el("div", { class: "rueckmeldung " + (ok ? "gut" : "noch") },
+        el("strong", { text: ok ? "Richtig. " : `Noch nicht. Lösung: ${baustein.loesung()}. ` }), q.e || ""));
+      weiter.textContent = letzte ? "Fertig" : "Nächste Frage";
+      return;
+    }
+    naechste();
+  });
+
+  app.append(kopf(`${L.art === "check" ? "Check" : "Übung"} · Kapitel ${L.i + 1}`),
+    el("div", { class: "klein", text: `AUFGABE ${L.nr + 1} VON ${L.fragen.length}` }),
+    el("div", { class: "balken" }, el("div", { style: `width:${(L.nr / L.fragen.length) * 100}%` })),
+    el("div", { class: "frage" }, mitFett(q.f)), inhalt, rm,
+    el("div", { class: "reihe" }, weiter, el("button", { onclick: () => frage("Abbrechen? Dieser Durchgang zählt dann nicht.", () => kapitel(L.i), "Abbrechen", "Weitermachen") }, "Abbrechen")));
+}
+
+function schreibauftrag(i) {
+  const k = DATEN.kapitel[i], s = k.schreiben;
+  const app = $("#app"); app.innerHTML = "";
+  const textSchluessel = `text_nr${Z.nummer}_${k.id}`;
+  const feld = el("textarea", { class: "feld", autocorrect: "off", autocapitalize: "sentences", spellcheck: "false", placeholder: "Schreib hier." });
+  feld.value = Speicher.lies(textSchluessel, "");
+  feld.addEventListener("input", () => Speicher.schreib(textSchluessel, feld.value));
+  const rm = el("div");
+  const pruefen = () => {
+    const text = feld.value;
+    const woerter = text.split(/[^A-Za-zÀ-ÿ-]+/).filter(Boolean);
+    const liste = el("ul", { class: "pruefliste" });
+    let ok = false;
+    const r = s.regel;
+    if (r.art === "baustein") {
+      const treffer = woerter.filter((w) => r.woerter.some((b) => w.toLowerCase().includes(b)) && w.length > 4);
+      ok = treffer.length > 0 && text.trim().split(/[.!?]+/).filter((x) => x.trim()).length >= 2;
+      liste.append(el("li", { text: treffer.length ? `✓ Wort mit Baustein gefunden: ${[...new Set(treffer)].join(", ")}` : "✗ Ich finde noch kein Wort mit einem Baustein." }));
+      if (treffer.length && !ok) liste.append(el("li", { text: "✗ Schreib mindestens zwei Sätze." }));
+    } else if (r.art === "alle") {
+      r.woerter.forEach((w) => {
+        const da = woerter.some((x) => x.toLowerCase().startsWith(w.toLowerCase()));
+        liste.append(el("li", { text: (da ? "✓ " : "✗ fehlt: ") + w }));
+      });
+      ok = r.woerter.every((w) => woerter.some((x) => x.toLowerCase().startsWith(w.toLowerCase())));
+    } else if (r.art === "mindestens") {
+      const richtig = [...new Set(woerter.filter((x) => r.woerter.includes(x)))];
+      ok = richtig.length >= r.min;
+      liste.append(el("li", { text: `${richtig.length} von ${r.min} Wörtern richtig geschrieben gefunden${richtig.length ? ": " + richtig.join(", ") : ""}` }));
+      if (!ok) liste.append(el("li", { text: "Achte genau auf die Schreibung und auf Gross- und Kleinschreibung." }));
+    } else if (r.art === "ohne") {
+      const noch = r.woerter.filter((w) => woerter.some((x) => x.toLowerCase() === w.toLowerCase()));
+      ok = noch.length === 0 && woerter.length >= 6;
+      liste.append(el("li", { text: noch.length ? `✗ Diese Fremdwörter stehen noch drin: ${noch.join(", ")}` : (woerter.length >= 6 ? "✓ Keines der vier Fremdwörter steht mehr drin." : "✗ Schreib den ganzen Satz.") }));
+    }
+    if (ok) { const st = stand(); st[k.id] = { ...(st[k.id] || {}), schreiben: true }; Speicher.schreib(schluessel(), st); }
+    rm.replaceChildren(el("div", { class: "rueckmeldung " + (ok ? "gut" : "noch") },
+      el("strong", { text: ok ? "Das Formale stimmt. " : "Noch nicht ganz. " }), liste,
+      ok ? el("p", {}, el("strong", { text: "Ein Beispiel zum Vergleichen: " }), s.beispiel) : null,
+      ok ? el("p", { text: "Ob dein Text auch inhaltlich passt, prüft am besten jemand anderes: Lies ihn deiner Banknachbarin oder deinem Banknachbarn vor." }) : null));
+  };
+  app.append(kopf(`Schreibauftrag · Kapitel ${i + 1}`),
+    el("div", { class: "klein", text: `KAPITEL ${i + 1} · ANWENDEN` }), el("h1", { text: "Schreibauftrag" }),
+    el("p", { class: "frage" }, mitFett(s.f)), feld,
+    el("p", { class: "hinweis", text: "Dein Text bleibt auf diesem Gerät gespeichert. Er zählt nicht für den Check. Du kannst ihn kopieren und im Forms bei «Fragen und Texte» einfügen." }),
+    el("div", { class: "reihe" }, el("button", { class: "haupt", onclick: pruefen }, "Überprüfen"), el("button", { onclick: () => kapitel(i) }, "Zurück zum Kapitel")), rm);
+}
+
+function abschluss() {
+  const L = Z.lauf, k = DATEN.kapitel[L.i], max = L.fragen.length;
+  const app = $("#app"); app.innerHTML = "";
+  const anteil = L.punkte / max;
+  const s = stand(); const alt = s[k.id] || {};
+  const teile = [kopf(`Nummer ${Z.nummer}`),
+    el("div", { class: "klein", text: `${L.art === "check" ? "CHECK" : (L.wiederholung ? "WIEDERHOLUNG" : "ÜBUNG")} · KAPITEL ${L.i + 1}` }),
+    el("div", { class: "ergebnis", text: `${L.punkte} von ${max}` })];
+  const knoepfe = el("div", { class: "reihe" });
+  if (L.art === "check") {
+    const code = resultatCode(L.i + 1, L.punkte);
+    s[k.id] = { ...alt, best: Math.max(alt.best || 0, L.punkte), letzter: L.punkte, max, versuche: (alt.versuche || 0) + 1, zeit: Date.now(), code };
+    Speicher.schreib(schluessel(), s);
+    teile.push(el("p", { text: anteil >= DATEN.bestanden ? "Geschafft. Gut gemacht." : "Noch nicht ganz. Üb die Aufgaben nochmals, schau ins Dossier und mach den Check dann wieder." }),
+      el("h2", { text: "Dein Code" }), el("div", { class: "code", id: "code", text: code }),
+      el("p", { text: "Gib diesen Code jetzt im Forms ab. Dort kannst du auch sagen, wie gut du das Kapitel verstehst, und Frau Sutter Fragen stellen." }),
+      DATEN.formsLink ? el("div", { class: "reihe" }, el("button", { class: "haupt", onclick: () => window.open(DATEN.formsLink, "_blank", "noopener") }, "Zum Forms")) :
+        el("p", { class: "leise", text: "Den Link zum Forms findest du in Teams." }));
+    knoepfe.append(el("button", { onclick: () => starte(L.i, "check") }, "Check nochmals"), el("button", { onclick: uebersicht }, "Zur Übersicht"));
+  } else {
+    if (!L.wiederholung) { s[k.id] = { ...alt, uebung: { best: Math.max((alt.uebung || {}).best || 0, L.punkte), max } }; Speicher.schreib(schluessel(), s); }
+    teile.push(el("p", { text: anteil >= DATEN.bestanden ? (L.wiederholung ? "Jetzt sitzt es." : "Gut gemacht. Mach noch den Schreibauftrag, dann den Check.") :
+      "Schau dir die falschen Aufgaben nochmals an. Die Erklärungen helfen dir dabei." }));
+    if (L.falsch.length) knoepfe.append(el("button", { class: "haupt", onclick: () => starte(L.i, "uebung", L.falsch) }, `Die ${L.falsch.length} falschen nochmals`));
+    knoepfe.append(el("button", { onclick: () => starte(L.i, "uebung") }, "Ganze Übung nochmals"),
+      el("button", { class: L.falsch.length ? "" : "haupt", onclick: () => kapitel(L.i) }, "Zum Kapitel"));
+  }
+  teile.push(knoepfe);
+  app.append(...teile);
+}
+
+/* ===================================================================== START */
+if (Z.nummer) uebersicht(); else anmelden();
+</script>
+</body>
+</html>
