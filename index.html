@@ -72,6 +72,7 @@
   .hinweis { font-size: 15px; color: var(--grau); }
   textarea.feld { max-width: 100%; min-height: 150px; }
   .pruefliste li { margin: 4px 0; }
+  .formsrahmen { width: 100%; height: 900px; border: 2px solid var(--akzent-hell); border-radius: 12px; margin: 8px 0; }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   @media print { button { display: none !important; } }
 </style>
@@ -89,7 +90,9 @@
 const DATEN = {
   // ===== EINSTELLUNGEN FÜR DIE LEHRPERSON =====
   anzahlNummern: 35,                 // Nummern 01 bis 35 zur Auswahl
-  formsLink: "",                     // Link zu deinem Microsoft Forms, z.B. "https://forms.office.com/r/AbC123xyZ"
+  formsLink: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3eshYVIn_0-_P0hCzdo7bMSlmqemB2lMoUvq8HJG9jlURU4xUTdIOUJOTDJOVzJBV1lBR1YzR1ZJWi4u",                     // Link zu deinem Microsoft Forms, z.B. "https://forms.office.com/r/AbC123xyZ"
+  formsVorlage: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=3eshYVIn_0-_P0hCzdo7bMSlmqemB2lMoUvq8HJG9jlURU4xUTdIOUJOTDJOVzJBV1lBR1YzR1ZJWi4u&r46df42cf31f74e968e0199a2d872a146=XCODEX",                  // Vorausgefüllter Forms-Link, bei dem im Code-Feld XCODEX steht.
+                                     // Dann trägt die Seite den Code selbst ein; die Jugendlichen tippen nur noch «Absenden».
   pruefwort: "zollfrei",             // beliebiges Wort; muss in auswertung.html gleich lauten
 
   bestanden: 0.8,     // ab 80 % gilt ein Check als geschafft
@@ -622,6 +625,25 @@ function schreibauftrag(i) {
     el("div", { class: "reihe" }, el("button", { class: "haupt", onclick: pruefen }, "Überprüfen"), el("button", { onclick: () => kapitel(i) }, "Zurück zum Kapitel")), rm);
 }
 
+function abgabeKnoepfe(code) {
+  const reihe = el("div", { class: "reihe" });
+  const kopieren = el("button", { onclick: () => {
+    try { navigator.clipboard.writeText(code).then(() => { kopieren.textContent = "Kopiert ✓"; }, () => {}); } catch (e) {}
+  } }, "Code kopieren");
+  if (DATEN.formsVorlage && DATEN.formsVorlage.includes("XCODEX")) {
+    const url = DATEN.formsVorlage.split("XCODEX").join(encodeURIComponent(code));
+    const rahmen = el("iframe", { src: url + "&embed=true", class: "formsrahmen", title: "Code abgeben", loading: "lazy" });
+    reihe.append(el("button", { onclick: () => window.open(url, "_blank", "noopener") }, "Klappt nicht? In neuem Fenster öffnen"));
+    return el("div", {},
+      el("h2", { text: "Code abgeben" }),
+      el("p", { class: "hinweis", text: "Dein Code ist unten schon eingetragen. Beantworte noch die Frage zum Kapitel und tippe auf «Absenden»." }),
+      rahmen, reihe);
+  }
+  if (DATEN.formsLink) reihe.append(el("button", { class: "haupt", onclick: () => window.open(DATEN.formsLink, "_blank", "noopener") }, "Zum Forms"));
+  reihe.append(kopieren);
+  return el("div", {}, reihe, DATEN.formsLink ? null : el("p", { class: "leise", text: "Den Link zum Forms findest du in Teams." }));
+}
+
 function abschluss() {
   const L = Z.lauf, k = DATEN.kapitel[L.i], max = L.fragen.length;
   const app = $("#app"); app.innerHTML = "";
@@ -637,9 +659,8 @@ function abschluss() {
     Speicher.schreib(schluessel(), s);
     teile.push(el("p", { text: anteil >= DATEN.bestanden ? "Geschafft. Gut gemacht." : "Noch nicht ganz. Üb die Aufgaben nochmals, schau ins Dossier und mach den Check dann wieder." }),
       el("h2", { text: "Dein Code" }), el("div", { class: "code", id: "code", text: code }),
-      el("p", { text: "Gib diesen Code jetzt im Forms ab. Dort kannst du auch sagen, wie gut du das Kapitel verstehst, und Frau Sutter Fragen stellen." }),
-      DATEN.formsLink ? el("div", { class: "reihe" }, el("button", { class: "haupt", onclick: () => window.open(DATEN.formsLink, "_blank", "noopener") }, "Zum Forms")) :
-        el("p", { class: "leise", text: "Den Link zum Forms findest du in Teams." }));
+      el("p", { text: "Gib diesen Code jetzt ab. Dabei kannst du auch sagen, wie gut du das Kapitel verstehst, und Frau Sutter Fragen stellen." }),
+      abgabeKnoepfe(code));
     knoepfe.append(el("button", { onclick: () => starte(L.i, "check") }, "Check nochmals"), el("button", { onclick: uebersicht }, "Zur Übersicht"));
   } else {
     if (!L.wiederholung) { s[k.id] = { ...alt, uebung: { best: Math.max((alt.uebung || {}).best || 0, L.punkte), max } }; Speicher.schreib(schluessel(), s); }
